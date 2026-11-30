@@ -34,6 +34,8 @@ final class HidingEngine: ObservableObject {
     private var lastActive: [pid_t: Date] = [:]
     /// The app the user is working in. Our own popover never counts as that.
     private var currentApp: NSRunningApplication?
+    /// Apps we asked to hide; counted once macOS confirms they're hidden.
+    private var pendingHides: [pid_t: Date] = [:]
     private var observers: [NSObjectProtocol] = []
     private var timer: Timer?
 
@@ -64,8 +66,13 @@ final class HidingEngine: ObservableObject {
         observe(NSWorkspace.didActivateApplicationNotification) { $0.didActivate($1) }
         observe(NSWorkspace.didLaunchApplicationNotification) { $0.lastActive[$1.processIdentifier] = Date() }
         observe(NSWorkspace.didUnhideApplicationNotification) { $0.lastActive[$1.processIdentifier] = Date() }
-        observe(NSWorkspace.didHideApplicationNotification) { _, _ in }
-        observe(NSWorkspace.didTerminateApplicationNotification) { $0.lastActive[$1.processIdentifier] = nil }
+        observe(NSWorkspace.didHideApplicationNotification) { engine, app in
+            if engine.pendingHides.removeValue(forKey: app.processIdentifier) != nil { engine.store.config.totalHidden += 1 }
+        }
+        observe(NSWorkspace.didTerminateApplicationNotification) {
+            $0.lastActive[$1.processIdentifier] = nil
+            $0.pendingHides[$1.processIdentifier] = nil
+        }
 
         func flag(_ center: NotificationCenter, _ name: String, _ set: @escaping @MainActor (HidingEngine) -> Void) {
             observers.append(center.addObserver(forName: Notification.Name(name), object: nil, queue: .main) { [weak self] _ in
@@ -110,7 +117,13 @@ final class HidingEngine: ObservableObject {
     }
 
     private func hide(_ app: NSRunningApplication) {
-        if app.hide() { store.config.totalHidden += 1 }
+        // Since macOS 27, hide() returns false even when it works, so the counter
+        // relies on the didHide notification instead of the return value.
+        // A request still in flight isn't repeated; one that got ignored is retried after 5 s.
+        let pid = app.processIdentifier
+        if let asked = pendingHides[pid], Date().timeIntervalSince(asked) < 5 { return }
+        pendingHides[pid] = Date()
+        app.hide()
     }
 
     private var isAway: Bool {
