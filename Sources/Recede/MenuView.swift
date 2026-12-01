@@ -84,7 +84,7 @@ struct MenuView: View {
             } label: { Image(systemName: "gearshape") }
                 .help("Settings…")
             Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
-                .help("Quit Refocus")
+                .help("Quit Recede")
         }
         .buttonStyle(.borderless)
         .padding(10)

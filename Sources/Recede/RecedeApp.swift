@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 @main
-struct RefocusApp: App {
+struct RecedeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var store = Store.shared
     @StateObject private var engine = HidingEngine.shared

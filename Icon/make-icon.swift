@@ -1,4 +1,4 @@
-// Renders the Refocus app icon: a sharp front window, background windows
+// Renders the Recede app icon: a sharp front window, background windows
 // dissolving into sparkles. Usage: swift make-icon.swift <out.png> [size]
 import AppKit
 

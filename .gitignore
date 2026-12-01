@@ -3,3 +3,4 @@ build/
 .swiftpm/
 # Artifacts downloaded with `gh run download`
 Refocus-*/
+Recede-*/

@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Refocus",
+    name: "Recede",
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
-            name: "Refocus",
-            path: "Sources/Refocus",
+            name: "Recede",
+            path: "Sources/Recede",
             swiftSettings: [.swiftLanguageMode(.v5)]
         )
     ]

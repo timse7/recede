@@ -22,14 +22,14 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Build Refocus.app
+      - name: Build Recede.app
         run: ./build-app.sh
 
       - name: Package
-        run: ditto -c -k --keepParent build/Refocus.app build/Refocus.zip
+        run: ditto -c -k --keepParent build/Recede.app build/Recede.zip
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Refocus-${{ github.sha }}
-          path: build/Refocus.zip
+          name: Recede-${{ github.sha }}
+          path: build/Recede.zip
           if-no-files-found: error

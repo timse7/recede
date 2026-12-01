@@ -58,7 +58,7 @@ private struct GeneralSettings: View {
                         .disabled(!LegacyImporter.isAvailable)
                 }
             } footer: {
-                Text("Replaces all profiles with the ones from the original Hocus Focus app. Quit Hocus Focus before using Refocus, otherwise both apps hide windows.")
+                Text("Replaces all profiles with the ones from the original Hocus Focus app. Quit Hocus Focus before using Recede, otherwise both apps hide windows.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -69,7 +69,7 @@ private struct GeneralSettings: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Your current Refocus profiles will be replaced.")
+            Text("Your current Recede profiles will be replaced.")
         }
         .alert("Something went wrong", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK") {}
