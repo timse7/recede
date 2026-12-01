@@ -1,5 +1,5 @@
-// Renders the Recede app icon: a sharp front window, background windows
-// dissolving into sparkles. Usage: swift make-icon.swift <out.png> [size]
+// Renders the Recede app icon: a sharp front window, with the windows
+// behind it receding towards a vanishing point. Usage: swift make-icon.swift <out.png> [size]
 import AppKit
 
 let args = CommandLine.arguments
@@ -43,8 +43,8 @@ NSGradient(colors: [rgb(205, 185, 255, 0.40), rgb(205, 185, 255, 0)], atLocation
     .draw(fromCenter: NSPoint(x: 540, y: 420), radius: 0, toCenter: NSPoint(x: 540, y: 420), radius: 400, options: [])
 NSGraphicsContext.restoreGraphicsState()
 
-func window(_ r: NSRect, alpha: CGFloat, detail: Bool) {
-    let path = NSBezierPath(roundedRect: r, xRadius: 34, yRadius: 34)
+func window(_ r: NSRect, alpha: CGFloat, detail: Bool, radius: CGFloat = 34) {
+    let path = NSBezierPath(roundedRect: r, xRadius: radius, yRadius: radius)
     NSGraphicsContext.saveGraphicsState()
     if detail {
         let s = NSShadow()
@@ -75,28 +75,21 @@ func window(_ r: NSRect, alpha: CGFloat, detail: Bool) {
     NSGraphicsContext.restoreGraphicsState()
 }
 
-func sparkle(_ c: NSPoint, _ size: CGFloat, alpha: CGFloat) {
-    let p = NSBezierPath()
-    let w = size * 0.22
-    p.move(to: NSPoint(x: c.x, y: c.y + size))
-    p.curve(to: NSPoint(x: c.x + size, y: c.y), controlPoint1: NSPoint(x: c.x + w, y: c.y + w), controlPoint2: NSPoint(x: c.x + w, y: c.y + w))
-    p.curve(to: NSPoint(x: c.x, y: c.y - size), controlPoint1: NSPoint(x: c.x + w, y: c.y - w), controlPoint2: NSPoint(x: c.x + w, y: c.y - w))
-    p.curve(to: NSPoint(x: c.x - size, y: c.y), controlPoint1: NSPoint(x: c.x - w, y: c.y - w), controlPoint2: NSPoint(x: c.x - w, y: c.y - w))
-    p.curve(to: NSPoint(x: c.x, y: c.y + size), controlPoint1: NSPoint(x: c.x - w, y: c.y + w), controlPoint2: NSPoint(x: c.x - w, y: c.y + w))
-    p.close()
-    rgb(255, 236, 170, alpha).setFill()
-    p.fill()
+// Windows behind the one in focus, stepping back towards a vanishing point
+// at the top left: each smaller, fainter and further away. Drawn back to front.
+let front = NSRect(x: 314, y: 214, width: 500, height: 370)
+let vanish = NSPoint(x: 236, y: 790)
+let steps: [(pos: CGFloat, scale: CGFloat, alpha: CGFloat)] = [
+    (0.86, 0.30, 0.10), (0.72, 0.42, 0.17), (0.53, 0.58, 0.27), (0.29, 0.78, 0.42),
+]
+for st in steps {
+    let w = front.width * st.scale, h = front.height * st.scale
+    let cx = front.midX + (vanish.x - front.midX) * st.pos
+    let cy = front.midY + (vanish.y - front.midY) * st.pos
+    window(NSRect(x: cx - w / 2, y: cy - h / 2, width: w, height: h),
+           alpha: st.alpha, detail: false, radius: 34 * st.scale)
 }
-
-// Background windows, fading out towards the top-left.
-window(NSRect(x: 196, y: 556, width: 340, height: 240), alpha: 0.16, detail: false)
-window(NSRect(x: 250, y: 464, width: 400, height: 280), alpha: 0.30, detail: false)
 // The window in focus.
-window(NSRect(x: 314, y: 214, width: 500, height: 370), alpha: 1, detail: true)
-
-sparkle(NSPoint(x: 268, y: 800), 62, alpha: 0.95)
-sparkle(NSPoint(x: 186, y: 690), 30, alpha: 0.8)
-sparkle(NSPoint(x: 350, y: 860), 24, alpha: 0.7)
-sparkle(NSPoint(x: 200, y: 470), 20, alpha: 0.55)
+window(front, alpha: 1, detail: true)
 
 try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))
