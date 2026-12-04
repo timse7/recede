@@ -106,8 +106,9 @@ jobs:
           > Requires macOS 14 or later on Apple silicon. Quit Hocus Focus before using Recede.
           EOF
           fi
-          # Commits since the previous version tag (all commits for the first release).
-          PREV=$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          # Commits since the previous stable release, skipping pre-release tags such as -beta.1
+          # (all commits for the first release).
+          PREV=$(git describe --tags --abbrev=0 --match 'v*' --exclude 'v*-*' "$GITHUB_REF_NAME^" 2>/dev/null || true)
           RANGE="${PREV:+$PREV..}$GITHUB_REF_NAME"
           {
             echo
