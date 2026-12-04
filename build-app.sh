@@ -8,6 +8,7 @@
 #                   Signs with the hardened runtime and a secure timestamp.
 #   NOTARY_PROFILE  a notarytool keychain profile (xcrun notarytool store-credentials).
 #                   Also notarizes the app and staples the ticket to it.
+#   NOTARY_KEYCHAIN  optional keychain holding that profile (used in CI).
 set -euo pipefail
 cd "$(dirname "$0")"
 swift build -c release --arch arm64
@@ -32,7 +33,8 @@ if [[ -n "${NOTARY_PROFILE:-}" ]]; then
   # so it also passes Gatekeeper offline.
   ZIP=$(mktemp -d)/Recede.zip
   ditto -c -k --keepParent "$APP" "$ZIP"
-  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
+  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" \
+    ${NOTARY_KEYCHAIN:+--keychain "$NOTARY_KEYCHAIN"} --wait
   xcrun stapler staple "$APP"
   spctl --assess --type execute --verbose=2 "$APP"
   echo "Built $APP (Developer ID signed, notarized)"
