@@ -4,6 +4,16 @@ A native Apple silicon re-implementation of [Hocus Focus](https://hocusfoc.us/) 
 
 Recede was called Refocus up to v0.1.2. Its settings carry over automatically.
 
+## Install
+
+With [Homebrew](https://brew.sh):
+
+```bash
+brew install timse7/tap/recede
+```
+
+Or download the zip from the [latest release](https://github.com/timse7/recede/releases/latest) and move `Recede.app` to Applications. It requires macOS 14 or later on Apple silicon.
+
 ## What Hocus Focus does (and what Recede reproduces)
 
 - Menu bar app with no Dock icon. It **hides applications that sat in the background** longer than a timeout.
