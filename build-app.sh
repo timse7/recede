@@ -33,8 +33,9 @@ if [[ -n "${NOTARY_PROFILE:-}" ]]; then
   # so it also passes Gatekeeper offline.
   ZIP=$(mktemp -d)/Recede.zip
   ditto -c -k --keepParent "$APP" "$ZIP"
-  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" \
-    ${NOTARY_KEYCHAIN:+--keychain "$NOTARY_KEYCHAIN"} --wait
+  KEYCHAIN_ARGS=()
+  [[ -n "${NOTARY_KEYCHAIN:-}" ]] && KEYCHAIN_ARGS=(--keychain "$NOTARY_KEYCHAIN")
+  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" "${KEYCHAIN_ARGS[@]}" --wait
   xcrun stapler staple "$APP"
   spctl --assess --type execute --verbose=2 "$APP"
   echo "Built $APP (Developer ID signed, notarized)"
